@@ -267,7 +267,8 @@ code: |
   bundles_to_assemble = []
   if screen_ll_knows_problem and len(housing_code_bundle.enabled_documents()) > 0:
     bundles_to_assemble.append(housing_code_bundle)
-  bundles_to_assemble.append(tenant_repair_letter_bundle)
+  elif len(tenant_repair_letter_bundle.enabled_documents()) > 0:
+    bundles_to_assemble.append(tenant_repair_letter_bundle)
   if (
     screen_ll_knows_problem
     and document_choice["sue_landlord"]
@@ -1113,6 +1114,7 @@ features:
   javascript:
     - favicon.js
     - back_button.js
+    - signature_submit.js
   #navigation: horizontal    
   small screen navigation: dropdown
   progress bar: False
