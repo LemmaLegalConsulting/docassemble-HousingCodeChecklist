@@ -1,0 +1,32 @@
+name: Juror AI review
+
+on:
+  # The shared workflow validates the caller's current default branch and PR eligibility.
+  pull_request_target:
+    types: [opened, ready_for_review, labeled]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Open same-repository pull request targeting the default branch'
+        required: true
+        type: string
+      post_review:
+        description: 'Publish a GitHub PR review (unchecked = preview; uses API credits)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: juror-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    uses: LemmaLegalConsulting/ci-workflows-public/.github/workflows/juror.yml@4cd19f094ce21d60a6b48c5a0c7130c8795393f4
+    secrets:
+      JUROR_OPENAI_API_KEY: ${{ secrets.JUROR_OPENAI_API_KEY }}
+      JUROR_GEMINI_API_KEY: ${{ secrets.JUROR_GEMINI_API_KEY }}
