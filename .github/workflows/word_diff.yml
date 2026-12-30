@@ -20,8 +20,10 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$BEFORE"
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+             ! git fetch --no-tags origin "$BEFORE"; then
+            echo "::error::Word comparison unavailable. Could not fetch the previous commit $BEFORE."
+            exit 1
           fi
 
       - name: Prepare patched Python for shared DOCX actions
