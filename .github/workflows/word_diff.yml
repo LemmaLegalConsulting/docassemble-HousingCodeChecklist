@@ -6,7 +6,26 @@ on:
 jobs:
   docx-review:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A force push can leave the old tip outside every advertised ref.
+      - name: Fetch the previous tip if missing
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+             ! git fetch --no-tags origin "$BEFORE"; then
+            echo "::error::Word comparison unavailable. Could not fetch the previous commit $BEFORE."
+            exit 1
+          fi
+
       - name: Prepare patched Python for shared DOCX actions
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -17,8 +36,7 @@ jobs:
       - name: Diff Word documents
         uses: SuffolkLITLab/ALActions/word_diff@main
         with:
-          # Optional: override the base commit if needed
-          # base_ref: main
+          skip_checkout: "true"
           artifact_name: word-doc-diff
           output_dir: word_diffs
           summary_file: word_diff_summary.md
